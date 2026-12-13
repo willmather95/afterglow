@@ -29,17 +29,29 @@ namespace Afterglow.Windows
         { return new Label { Text = text, Font = font, ForeColor = color, AutoSize = true, Margin = new Padding(0,6,0,6) }; }
     }
 
-    internal sealed class SunsetPanel : Panel
+    internal sealed class BrandPanel : Panel
     {
-        internal SunsetPanel() { DoubleBuffered = true; Height = 190; Dock = DockStyle.Top; BackColor = Theme.Panel; AccessibleName = "Afterglow sunset illustration"; }
+        private readonly Bitmap mark;
+        internal BrandPanel()
+        {
+            DoubleBuffered = true; Height = 190; Dock = DockStyle.Top;
+            BackColor = Theme.Panel; AccessibleName = "Afterglow logo";
+            using (Stream stream = typeof(BrandPanel).Assembly.GetManifestResourceStream("Afterglow.Mark.png"))
+            using (Image image = Image.FromStream(stream))
+                mark = new Bitmap(image);
+        }
         protected override void OnPaint(PaintEventArgs e)
         {
-            base.OnPaint(e); e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            base.OnPaint(e);
             int size = Math.Min(150, Math.Min(Width - 40, Height - 40));
-            Rectangle sun = new Rectangle((Width-size)/2, (Height-size)/2, size,size);
-            using (Brush brush = new LinearGradientBrush(sun, Theme.Amber, Color.FromArgb(198,90,53),90)) e.Graphics.FillEllipse(brush,sun);
-            using (Pen gap = new Pen(BackColor,3))
-                for (int row=0;row<7;row++) { gap.Width=3+row; int y=sun.Top+size/2+row*size/16; e.Graphics.DrawLine(gap,sun.Left,y,sun.Right,y); }
+            if (size <= 0) return;
+            e.Graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            e.Graphics.DrawImage(mark, (Width-size)/2, (Height-size)/2, size, size);
+        }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && mark != null) mark.Dispose();
+            base.Dispose(disposing);
         }
     }
 
@@ -98,7 +110,7 @@ namespace Afterglow.Windows
             content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             Add(content, Theme.Text("afterglow",Theme.Heading,Theme.Ink));
             Add(content, Theme.Text("REDUCE BLUE LIGHT AFTER DARK",Theme.Label,Theme.Muted));
-            Add(content,new SunsetPanel());
+            Add(content,new BrandPanel());
             Add(content,Theme.Text("Your evening setting",new Font(Font,FontStyle.Bold),Theme.Ink));
             values=Theme.Text("",new Font("Segoe UI",19),Theme.Ink);Add(content,values);
             Add(content,Theme.Text("WARMTH   /   CLEAR TO LESS BLUE",Theme.Label,Theme.Muted));

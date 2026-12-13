@@ -138,6 +138,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in self?.renderPreview(path: path) }
         }
     }
+    // Template artwork follows the menu bar appearance. The dot indicates enabled.
+    private static func menuMark(enabled: Bool) -> NSImage {
+        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { bounds in
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            context.saveGState()
+            defer { context.restoreGState() }
+            context.scaleBy(x: bounds.width / 80, y: bounds.height / 80)
+            context.translateBy(x: -10, y: -9)
+            context.setFillColor(CGColor(gray: 0, alpha: 1))
+            context.addPath(AfterglowMark.strokes)
+            context.fillPath()
+            if enabled { context.fillEllipse(in: AfterglowMark.ember) }
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = enabled ? "Afterglow enabled" : "Afterglow off"
+        return image
+    }
+
     private func buildMenus() {
         let main = NSMenu()
         let applicationItem = NSMenuItem(); let appMenu = NSMenu(title: "Afterglow")
@@ -155,7 +174,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
         editItem.submenu = edit; main.addItem(editItem); NSApp.mainMenu = main
         let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        status.button?.image = NSImage(systemSymbolName: "sun.horizon", accessibilityDescription: "Afterglow display comfort")
+        let onMark = Self.menuMark(enabled: true)
+        let offMark = Self.menuMark(enabled: false)
+        let warning = NSImage(systemSymbolName: "exclamationmark.circle", accessibilityDescription: "Afterglow restoration needs attention")
         status.button?.toolTip = "Afterglow"
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -175,8 +196,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         menu.addItem(item("Quit Afterglow", action: #selector(quitApp)))
         status.menu = menu; statusItem = status
         statusSubscription = model.$enabled.combineLatest(model.$recoveryPending, model.$waitingForWake).sink { [weak status] enabled, recovery, waiting in
-            status?.button?.image = NSImage(systemSymbolName: recovery ? "exclamationmark.circle" : enabled ? "sun.horizon.fill" : "sun.horizon",
-                                            accessibilityDescription: "Afterglow")
+            status?.button?.image = recovery ? warning : (enabled ? onMark : offMark)
             status?.button?.toolTip = recovery ? "Afterglow: restoration needs attention" : waiting ? "Afterglow: resumes after wake" : enabled ? "Afterglow: comfort on" : "Afterglow: comfort off"
         }
     }

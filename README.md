@@ -2,7 +2,7 @@
 
 Reduce blue light from your screen. Turn it on now or set a bedtime schedule. Dimming is optional.
 
-**[Download for Mac](https://github.com/willmather95/afterglow/releases/download/v0.1.5/Afterglow-0.1.5-Mac.zip)** · **[Download for Windows](https://github.com/willmather95/afterglow/releases/download/windows-v0.1.1/Afterglow-Windows-x64.zip)**
+**[Download for Mac](https://github.com/willmather95/afterglow/releases/download/v0.1.6/Afterglow-0.1.6-Mac.zip)** · **[Download for Windows](https://github.com/willmather95/afterglow/releases/download/windows-v0.1.2/Afterglow-Windows-x64.zip)**
 
 Free. No account. Both links download the app directly. Skip the green Code button.
 
@@ -16,7 +16,7 @@ You'll need an Apple M-series chip and macOS 14 or newer. Check **Apple menu →
 
 Apple hasn't notarized Afterglow. **Stop if your Mac reports malware, damage or a work policy block.** If the only warning is that Apple can't verify the developer or check the app, [read Apple's guide](https://support.apple.com/en-us/102445). Only if you trust the source, try opening the app once, then go to **System Settings → Privacy & Security → Open Anyway**.
 
-Close the window and the sun stays in your menu bar. Click it to reopen Settings or choose **Restore original**. Afterglow starts off each time you launch it.
+Close the window and the Afterglow A stays in your menu bar. Click it to reopen Settings or choose **Restore original**. Afterglow starts off each time you launch it.
 
 ## Windows 11 preview
 
@@ -26,7 +26,7 @@ For 64-bit Intel or AMD PCs. This preview is unsigned. If your PC blocks it, lea
 2. Open the new folder and double-click **Afterglow.exe**.
 3. Select **Enable comfort**. Adjust **Warmth** to change the tint. Choose **Restore original** to undo it.
 
-The sunset icon stays beside the clock. Choose **Quit** to exit.
+The Afterglow A stays beside the clock. Choose **Quit** to exit.
 
 ## Build and verify
 

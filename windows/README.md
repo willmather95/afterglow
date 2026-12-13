@@ -6,7 +6,7 @@ Reduce blue light with a warm tint on your desktop. Use the Warmth slider to cha
 
 For Windows 11 on an Intel or AMD PC (64-bit/x64).
 
-1. [Download Afterglow for Windows](https://github.com/willmather95/afterglow/releases/download/windows-v0.1.1/Afterglow-Windows-x64.zip).
+1. [Download Afterglow for Windows](https://github.com/willmather95/afterglow/releases/download/windows-v0.1.2/Afterglow-Windows-x64.zip).
 2. Right-click the ZIP in Downloads and choose Extract All.
 3. Open the extracted folder and double-click Afterglow.exe.
 4. Choose Enable comfort, then adjust Warmth and Extra dimming.
@@ -22,7 +22,7 @@ This early preview is unsigned. If Windows or your work computer blocks it, use 
 - During scheduled daylight, Apply now or a slider adjustment previews your evening setting for about one minute. Resume schedule ends it sooner.
 - Turn off Ease into bedtime for continuous manual comfort.
 - Restore original removes the effect immediately. Ctrl+Alt+Shift+R also restores if the shortcut was available at startup.
-- Closing the window keeps Afterglow running in the system tray beside the clock. Double-click its sun icon to reopen it; it may be under the small hidden-icons arrow. Open the app again to reopen its controls too.
+- Closing the window keeps Afterglow running in the system tray beside the clock. Double-click the Afterglow A to reopen it; it may be under the small hidden-icons arrow. Open the app again to reopen its controls too.
 - Quit from the tray menu to stop completely. After quitting or restarting your PC, open Afterglow and enable comfort again. It does not install automatic startup.
 - While the app remains open and sleep tracking is available, enabled comfort resumes after system/display sleep or unlocking and follows the current schedule. If Windows cannot provide sleep tracking, Afterglow shows a warning and you must re-enable comfort manually. Display changes wait briefly before rebuilding the effect for connected screens.
 

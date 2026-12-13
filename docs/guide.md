@@ -14,10 +14,10 @@ With **Bedtime schedule** off, your selected setting stays on until you choose *
 
 ## Next time you use your Mac
 
-- Closing the window keeps Afterglow running. Click its sun icon at the top of your screen to reopen it.
+- Closing the window keeps Afterglow running. Click the Afterglow A at the top of your screen to reopen it.
 - If comfort is on when your Mac sleeps, Afterglow resumes after waking with your current setting or bedtime schedule.
 - After quitting Afterglow or restarting your Mac, open it from **Applications** and click **Turn on now** again. It does not start automatically.
-- The Mac app lives in the sunset menu bar icon. Open **Settings** there whenever you want to adjust it.
+- Look for the A in your menu bar. Open **Settings** there whenever you want to adjust it.
 
 ## Privacy and cost
 
@@ -27,9 +27,9 @@ The slider changes the color balance. It can’t measure how much blue light you
 
 ## Menu bar controls
 
-Afterglow lives in the sunset icon at the top of your screen, without a Dock icon. Click it to turn your setting on or off, toggle your bedtime schedule, restore original colors, or open Settings. Closing Settings keeps Afterglow running. Quit restores your original colors and exits. Afterglow starts off; choose Turn on now or Bedtime schedule when you want it active.
+Look for the A in the menu bar at the top of your screen. A dot inside the A means Afterglow is enabled. Click it to turn your setting on or off, toggle your bedtime schedule, restore original colors, or open Settings. Closing Settings keeps Afterglow running. Quit restores your original colors and exits. Afterglow starts off; choose Turn on now or Bedtime schedule when you want it active.
 
-In the sunset menu, **Bedtime schedule** is checked while Afterglow is following your schedule. Click it to restore your screen and stop the schedule; click it again to resume. Your saved bedtime and wake-up times stay the same.
+In the Afterglow menu, **Bedtime schedule** is checked while Afterglow is following your schedule. Click it to restore your screen and stop the schedule; click it again to resume. Your saved bedtime and wake-up times stay the same.
 
 ## Build and verify
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1024" height="1024" role="img" aria-label="Afterglow">
+<defs>
+  <radialGradient id="cocoa" cx=".48" cy=".70" r=".76">
+    <stop stop-color="#613022"/><stop offset=".37" stop-color="#3a201b"/><stop offset=".74" stop-color="#291b19"/><stop offset="1" stop-color="#1c1516"/>
+  </radialGradient>
+  <linearGradient id="apricot" x1=".62" y1="0" x2=".24" y2="1">
+    <stop stop-color="#ffeaa4"/><stop offset=".38" stop-color="#ffbd59"/><stop offset=".75" stop-color="#ff9035"/><stop offset="1" stop-color="#ff6426"/>
+  </linearGradient>
+  <linearGradient id="cinder" x1=".14" y1=".14" x2=".96" y2=".86">
+    <stop stop-color="#ffab40"/><stop offset=".57" stop-color="#ff662b"/><stop offset="1" stop-color="#f34925"/>
+  </linearGradient>
+  <radialGradient id="ember" cx=".44" cy=".35" r=".7">
+    <stop stop-color="#fff9d3"/><stop offset=".58" stop-color="#ffdf88"/><stop offset="1" stop-color="#ffab48"/>
+  </radialGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#ff9b33" stop-opacity=".70"/><stop offset=".5" stop-color="#ff780c" stop-opacity=".24"/><stop offset="1" stop-color="#ff6a0b" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="100" height="100" rx="23" fill="url(#cocoa)"/>
+
+<path fill="url(#apricot)" d="M11 78 36 28Q43 13 59 18L38 63Q30 82 11 78Z"/>
+<path fill="url(#cinder)" d="M66 26 89 78Q71 82 63 65L55 49Z"/>
+<circle fill="url(#ember)" cx="50" cy="72" r="8.8"/>
+</svg>

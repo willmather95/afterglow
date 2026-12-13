@@ -52,8 +52,8 @@ struct MainView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            Image(systemName: "sun.horizon.fill").font(.system(size: 22, weight: .light))
-                .foregroundStyle(Palette.accent).accessibilityHidden(true)
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable().frame(width: 34, height: 34).accessibilityHidden(true)
             Text("afterglow").font(.system(size: 26, weight: .semibold, design: .rounded))
             Spacer()
             Button { model.darkInterface.toggle() } label: {
@@ -76,7 +76,7 @@ struct MainView: View {
                     .foregroundStyle(Color(red: 0.81, green: 0.77, blue: 0.69))
                     .fixedSize(horizontal: false, vertical: true)
             }.frame(maxWidth: .infinity, alignment: .leading)
-            SunsetDial(warmth: (6500 - model.displayed.kelvin) / 3800, dimming: model.displayed.dimming, active: model.enabled)
+            WarmthDial(warmth: (6500 - model.displayed.kelvin) / 3800, dimming: model.displayed.dimming, active: model.enabled)
                 .frame(width: 254, height: 240).scaleEffect(0.55)
                 .frame(width: 144, height: 136).accessibilityHidden(true)
         }
@@ -230,7 +230,26 @@ struct QuietButton: ButtonStyle {
     }
 }
 
-struct SunsetDial: View {
+enum AfterglowMark {
+    static let ember = CGRect(x: 41.2, y: 63.2, width: 17.6, height: 17.6)
+    static let strokes: CGPath = {
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: 11, y: 78))
+        path.addLine(to: CGPoint(x: 36, y: 28))
+        path.addQuadCurve(to: CGPoint(x: 59, y: 18), control: CGPoint(x: 43, y: 13))
+        path.addLine(to: CGPoint(x: 38, y: 63))
+        path.addQuadCurve(to: CGPoint(x: 11, y: 78), control: CGPoint(x: 30, y: 82))
+        path.closeSubpath()
+        path.move(to: CGPoint(x: 66, y: 26))
+        path.addLine(to: CGPoint(x: 89, y: 78))
+        path.addQuadCurve(to: CGPoint(x: 63, y: 65), control: CGPoint(x: 71, y: 82))
+        path.addLine(to: CGPoint(x: 55, y: 49))
+        path.closeSubpath()
+        return path
+    }()
+}
+
+struct WarmthDial: View {
     let warmth: Double
     let dimming: Double
     let active: Bool
@@ -242,17 +261,17 @@ struct SunsetDial: View {
                 let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
                 context.stroke(Path(ellipseIn: rect), with: .color(Color(red: 0.91, green: 0.65, blue: 0.37).opacity(0.09 + Double(8 - i) * 0.009)), lineWidth: 0.7)
             }
-            let sun = CGRect(x: center.x - 65, y: center.y - 65, width: 130, height: 130)
-            let sunOpacity = 1 - min(0.55, max(0, dimming))
-            let top = Color(red: 0.96, green: 0.76 - warmth * 0.12, blue: 0.42 - warmth * 0.16)
-            let bottom = Color(red: 0.82, green: 0.34, blue: 0.17)
-            // Keep the sun opaque so dimming does not reveal rings behind it.
-            context.fill(Path(ellipseIn: sun), with: .color(Palette.dark))
-            context.fill(Path(ellipseIn: sun), with: .linearGradient(Gradient(colors: [top.opacity(sunOpacity), bottom.opacity(sunOpacity)]), startPoint: CGPoint(x: center.x, y: sun.minY), endPoint: CGPoint(x: center.x, y: sun.maxY)))
-            for row in 0..<8 {
-                let y = center.y + CGFloat(row * 8)
-                var stripe = Path(); stripe.move(to: CGPoint(x: 20, y: y)); stripe.addLine(to: CGPoint(x: size.width - 20, y: y))
-                context.stroke(stripe, with: .color(Palette.dark), lineWidth: CGFloat(2 + row))
+            context.drawLayer { mark in
+                mark.translateBy(x: center.x, y: center.y)
+                mark.scaleBy(x: 1.8, y: 1.8)
+                mark.translateBy(x: -50, y: -49)
+                mark.opacity = 1 - min(0.55, max(0, dimming))
+                let top = Color(red: 1, green: 0.92 - warmth * 0.26, blue: 0.65 - warmth * 0.40)
+                let bottom = Color(red: 1, green: 0.35, blue: 0.15)
+                mark.fill(Path(AfterglowMark.strokes), with: .linearGradient(
+                    Gradient(colors: [top, bottom]), startPoint: CGPoint(x: 34, y: 20),
+                    endPoint: CGPoint(x: 65, y: 77)))
+                mark.fill(Path(ellipseIn: AfterglowMark.ember), with: .color(active ? top : bottom))
             }
             for index in 0..<29 {
                 let angle = Double(index) / 28 * Double.pi + Double.pi
