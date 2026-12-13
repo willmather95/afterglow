@@ -42,9 +42,22 @@ namespace Afterglow.Windows
             s.Warmth=100;s.Dimming=55;OverlayBlend maximum=OverlayBlend.Create(s,1);
             Check(Math.Abs(maximum.Opacity-.676)<.00001,"maximum never opaque");
             s.Warmth=0;s.Dimming=0;Check(OverlayBlend.Create(s,1).Opacity==0,"zero settings clear");
+            // Blend the tint over white to isolate warmth from extra dimming.
+            double previousBlue=255;
+            for (int strength=1;strength<=100;strength++)
+            {
+                Settings tintOnly=new Settings {Warmth=strength,Dimming=0};
+                OverlayBlend tint=OverlayBlend.Create(tintOnly,1);
+                double blue=255*(1-tint.Opacity)+tint.Color.B*tint.Opacity;
+                Check(blue<previousBlue && tint.Color.R>tint.Color.B,"stronger tint lowers blue on white");
+                previousBlue=blue;
+            }
             s.Dimming=55;Check(Math.Abs(OverlayBlend.Create(s,1).Opacity-.55)<.00001,"dimming exact without tint");
             s=new Settings();s.Dimming=-1;invalid=false;try{s.Validate();}catch(InvalidDataException){invalid=true;}Check(invalid,"invalid setting not clamped silently");
             ComfortIntent intent=new ComfortIntent();Check(!intent.Active,"cold start inactive");intent.Enable();intent.Adjust(true,At(12,0));
+            Check(intent.IsPreviewing(At(12,0).AddSeconds(59)),"preview active just before expiry");
+            Check(!intent.IsPreviewing(At(12,1)),"apply now available at expiry");
+            Check(!intent.IsPreviewing(At(12,2)),"expired deadline no longer counts as a preview");
             intent.Sleep(SleepSource.System);intent.Sleep(SleepSource.Display);intent.Wake(SleepSource.Display);
             Check(!intent.Active&&intent.Enabled&&!intent.PreviewUntil.HasValue,"sleep preserves intent and clears preview");
             intent.Enable();intent.Adjust(true,At(12,0));Check(!intent.Active,"apply now cannot clear missing system wake");

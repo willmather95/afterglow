@@ -132,6 +132,8 @@ namespace Afterglow.Windows
         internal void Restore() { Enabled = false; PreviewUntil = null; }
         internal void Adjust(bool scheduled, DateTimeOffset now)
         { if (Active && scheduled) PreviewUntil = now.AddMinutes(1); }
+        internal bool IsPreviewing(DateTimeOffset now)
+        { return PreviewUntil.HasValue && PreviewUntil.Value > now; }
         internal void ResumeSchedule() { PreviewUntil = null; }
         internal void Sleep(SleepSource source) { Blocked |= source; PreviewUntil = null; }
         internal void Wake(SleepSource source) { Blocked &= ~source; }

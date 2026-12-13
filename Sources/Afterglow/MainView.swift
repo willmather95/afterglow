@@ -87,17 +87,17 @@ struct MainView: View {
     // Benefits describe actual output. Safety and restoration notices take priority.
     private var benefitTitle: String {
         if model.recoveryPending || model.restorationUnconfirmed || model.waitingForWake { return model.statusTitle }
-        if !model.enabled { return "Your day was bright enough." }
-        if model.isScheduledWaiting { return "A softer evening awaits." }
+        if !model.enabled { return "Reduce blue light." }
+        if model.isScheduledWaiting { return "Waiting for your schedule." }
         if model.output.kelvin >= 6499 {
-            return model.output.dimming > 0 ? "Less glare tonight." : "Your screen, unchanged."
+            return model.output.dimming > 0 ? "Dimming only." : "Your screen, unchanged."
         }
-        return "Less glare. More evening."
+        return "Less blue light."
     }
     private var benefitDetail: String {
         if model.recoveryPending || model.restorationUnconfirmed || model.waitingForWake || !model.enabled { return model.statusDetail }
         if model.isScheduledWaiting { return "Starts at \(model.timeLabel(model.fadeStart)). Turn on now to start sooner." }
-        if model.output.kelvin >= 6499 { return "Move Blue-light reduction right for warmer colors." }
+        if model.output.kelvin >= 6499 { return "Move Blue-light reduction to the right for warmer colors." }
         if model.isLiveAdjustment, let end = model.previewUntil {
             return "On until your next wake time, \(end.formatted(date: .omitted, time: .shortened))."
         }

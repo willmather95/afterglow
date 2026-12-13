@@ -168,6 +168,7 @@ public extension GammaDriver { func isOnline(_ displayID: UInt32) -> Bool { true
 public final class GammaSession {
     public private(set) var originals: [GammaSnapshot] = []
     private let driver: GammaDriver
+    private var unconfirmedDisplays: [UInt32] = []
     public init(driver: GammaDriver) { self.driver = driver }
     public func capture() throws {
         guard originals.isEmpty else { throw ComfortError.message("Restore the previous session before starting another.") }
@@ -176,6 +177,7 @@ public final class GammaSession {
             throw ComfortError.message("This display did not return a usable color baseline. No settings were changed.")
         }
         originals = candidate
+        unconfirmedDisplays = []
     }
     public func apply(kelvin: Double) throws {
         guard !originals.isEmpty else { throw ComfortError.message("No original display settings are available.") }
@@ -189,6 +191,9 @@ public final class GammaSession {
         }
     }
     @discardableResult public func restore() throws -> [UInt32] {
+        // An apply failure can roll back before the caller restores the rest
+        // of the display session. A no-op retry cannot confirm a missing screen.
+        guard !originals.isEmpty else { return unconfirmedDisplays }
         var failures: [String] = []
         var disconnected: [UInt32] = []
         for snapshot in originals {
@@ -198,8 +203,11 @@ public final class GammaSession {
             do { try driver.write(snapshot) }
             catch { failures.append(error.localizedDescription) }
         }
-        if failures.isEmpty { originals = [] }
-        else { throw ComfortError.message("Could not restore every display: " + failures.joined(separator: "; ")) }
+        guard failures.isEmpty else {
+            throw ComfortError.message("Could not restore every display: " + failures.joined(separator: "; "))
+        }
+        originals = []
+        unconfirmedDisplays = disconnected
         return disconnected
     }
 }

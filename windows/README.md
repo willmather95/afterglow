@@ -1,12 +1,12 @@
 # Afterglow for Windows
 
-A warmer, dimmer desktop with a gentle bedtime transition.
+Reduce blue light with a warm tint on your desktop. Use the Warmth slider to change the tint. Extra dimming is optional.
 
 ## Download and open
 
 For Windows 11 on an Intel or AMD PC (64-bit/x64).
 
-1. [Download Afterglow for Windows](https://github.com/willmather95/afterglow/releases/download/windows-v0.1.0/Afterglow-Windows-x64.zip).
+1. [Download Afterglow for Windows](https://github.com/willmather95/afterglow/releases/download/windows-v0.1.1/Afterglow-Windows-x64.zip).
 2. Right-click the ZIP in Downloads and choose Extract All.
 3. Open the extracted folder and double-click Afterglow.exe.
 4. Choose Enable comfort, then adjust Warmth and Extra dimming.

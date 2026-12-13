@@ -97,11 +97,11 @@ namespace Afterglow.Windows
             TableLayoutPanel content = new TableLayoutPanel { Dock=DockStyle.Top, AutoSize=true, ColumnCount=1, GrowStyle=TableLayoutPanelGrowStyle.AddRows };
             content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             Add(content, Theme.Text("afterglow",Theme.Heading,Theme.Ink));
-            Add(content, Theme.Text("PERSONAL LIGHT / A SOFTER END TO THE DAY",Theme.Label,Theme.Muted));
+            Add(content, Theme.Text("REDUCE BLUE LIGHT AFTER DARK",Theme.Label,Theme.Muted));
             Add(content,new SunsetPanel());
             Add(content,Theme.Text("Your evening setting",new Font(Font,FontStyle.Bold),Theme.Ink));
             values=Theme.Text("",new Font("Segoe UI",19),Theme.Ink);Add(content,values);
-            Add(content,Theme.Text("WARMTH   /   CLEAR TO CANDLELIT",Theme.Label,Theme.Muted));
+            Add(content,Theme.Text("WARMTH   /   CLEAR TO LESS BLUE",Theme.Label,Theme.Muted));
             warmth = Slider(100,settings.Warmth,"Warmth");Add(content,warmth);
             Add(content,Theme.Text("EXTRA DIMMING   /   ORIGINAL TO LOW LIGHT",Theme.Label,Theme.Muted));
             dimming=Slider(55,settings.Dimming,"Extra dimming");Add(content,dimming);
@@ -115,7 +115,7 @@ namespace Afterglow.Windows
             fade=new NumericUpDown {Minimum=30,Maximum=180,Increment=15,Value=settings.Fade,Width=110,AccessibleName="Evening fade minutes",BackColor=Theme.Panel,ForeColor=Theme.Ink};
             times.Controls.Add(bedtime,0,1);times.Controls.Add(wake,1,1);times.Controls.Add(fade,2,1);Add(content,times);
             preview=Theme.Button("Apply now");preview.Click+=delegate {
-                if(intent.PreviewUntil.HasValue) intent.ResumeSchedule();
+                if(intent.IsPreviewing(DateTimeOffset.UtcNow)) intent.ResumeSchedule();
                 else { Enable(); intent.Adjust(settings.Scheduled,DateTimeOffset.UtcNow); }
                 RefreshComfort();
             };Add(content,preview);
@@ -176,14 +176,18 @@ namespace Afterglow.Windows
             RefreshComfort();
         }
         private void Restore() {intent.Restore();overlays.Clear();RefreshComfort();}
-        internal void ShowControls() { Show();ShowInTaskbar=true;WindowState=FormWindowState.Normal;Activate(); }
+        // Hide alone removes the taskbar entry. Changing ShowInTaskbar recreates
+        // the window handle registered for emergency restore and display sleep.
+        private void HideToTray() { Hide(); }
+        internal void ShowControls() { Show();WindowState=FormWindowState.Normal;Activate(); }
         private void RefreshComfort()
         {
             if(IsDisposed)return;
             DateTimeOffset now=DateTimeOffset.UtcNow;
             values.Text=String.Format("{0}% warmth    /    {1}% dimming",settings.Warmth,settings.Dimming);
             enable.Text=intent.Enabled?"Turn off":"Enable comfort";enable.AccessibleName=enable.Text;
-            preview.Visible=settings.Scheduled;preview.Text=intent.PreviewUntil.HasValue&&intent.PreviewUntil.Value>now?"Resume schedule":"Apply now";
+            preview.Visible=settings.Scheduled;preview.Text=intent.IsPreviewing(now)?"Resume schedule":"Apply now";
+            preview.AccessibleName=preview.Text;
             bedtime.Enabled=wake.Enabled=fade.Enabled=settings.Scheduled;
             string phase="Ready when you are";
             try
@@ -208,7 +212,7 @@ namespace Afterglow.Windows
             }
             status.Text=phase;status.AccessibleName="Comfort status: "+phase;
             tray.Text=("Afterglow: "+phase).Length>63?"Afterglow: needs attention":"Afterglow: "+phase;
-            string transientNote=persistenceWarning??(intent.PreviewUntil.HasValue&&intent.PreviewUntil.Value>now?"Applied now. Your schedule resumes in about one minute.":intent.Enabled?"Following your setting. Restore removes the overlay immediately.":"Choose Enable comfort. Your screen is unchanged.");
+            string transientNote=persistenceWarning??(intent.IsPreviewing(now)?"Applied now. Your schedule resumes in about one minute.":intent.Enabled?"Following your setting. Restore removes the overlay immediately.":"Choose Enable comfort. Your screen is unchanged.");
             note.Text=(String.IsNullOrEmpty(capabilityWarning)?"":capabilityWarning+"\n")+transientNote;
         }
         private void OnUI(Action action) {if(!IsDisposed&&IsHandleCreated)BeginInvoke(new Action(delegate {if(!IsDisposed)action();}));}
@@ -238,7 +242,7 @@ namespace Afterglow.Windows
         }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if(!quitting&&!smoke&&e.CloseReason==CloseReason.UserClosing) {e.Cancel=true;Hide();ShowInTaskbar=false;return;}
+            if(!quitting&&!smoke&&e.CloseReason==CloseReason.UserClosing) {e.Cancel=true;HideToTray();return;}
             intent.Restore();overlays.Clear();base.OnFormClosing(e);
         }
         protected override void Dispose(bool disposing)
@@ -275,6 +279,16 @@ namespace Afterglow.Windows
                 if(form.enable.Enabled||form.intent.Enabled)throw new InvalidOperationException("Invalid sleep window did not fail closed.");
                 form.wake.Value=DateTime.Today.AddHours(7);form.ConfigureCapabilities(true,true);
                 form.Enable();form.warmth.Value=70;form.scheduled.Checked=true;form.intent.Adjust(true,DateTimeOffset.UtcNow);form.RefreshComfort();
+                form.intent.Adjust(true,DateTimeOffset.UtcNow.AddMinutes(-2));form.RefreshComfort();
+                if(form.preview.Text!="Apply now")throw new InvalidOperationException("Expired preview did not reset the button.");
+                form.preview.PerformClick();
+                if(!form.intent.IsPreviewing(DateTimeOffset.UtcNow)||form.preview.AccessibleName!="Resume schedule")
+                    throw new InvalidOperationException("One click must restart an expired preview.");
+                form.preview.PerformClick();
+                if(form.intent.PreviewUntil.HasValue)throw new InvalidOperationException("Resume schedule did not end preview.");
+                IntPtr registeredHandle=form.Handle;
+                form.HideToTray();form.ShowControls();Application.DoEvents();
+                if(form.Handle!=registeredHandle||!form.Visible)throw new InvalidOperationException("Tray reopen lost the registered window.");
                 if(form.overlays.Count!=0)throw new InvalidOperationException("UI smoke must not tint the desktop.");
                 form.intent.Sleep(SleepSource.System);form.intent.Sleep(SleepSource.Display);form.intent.Wake(SleepSource.Display);
                 if(form.intent.Active)throw new InvalidOperationException("Display-only wake resumed early.");

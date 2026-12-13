@@ -8,8 +8,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Afterglow")]
 [assembly: AssemblyProduct("Afterglow for Windows")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.1.1.0")]
+[assembly: AssemblyFileVersion("0.1.1.0")]
 
 namespace Afterglow.Windows
 {
@@ -20,7 +20,7 @@ namespace Afterglow.Windows
             try
             {
                 if(args.Length==1&&args[0]=="--self-test")return SelfTests.Run();
-                if(args.Length==1&&args[0]=="--version") {Console.WriteLine("Afterglow for Windows preview 0.1.0");return 0;}
+                if(args.Length==1&&args[0]=="--version") {Console.WriteLine("Afterglow for Windows preview 0.1.1");return 0;}
                 Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
                 if(args.Length==2&&args[0]=="--ui-smoke")return MainForm.RunUISmoke(args[1]);

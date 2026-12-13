@@ -29,7 +29,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var output = ComfortOutput.neutral
     @Published private(set) var clock = Date()
     @Published var errorMessage: String?
-    @Published private(set) var notice = "Turn on now applies your chosen warmth immediately."
+    @Published private(set) var notice = "Choose Turn on now to apply your settings."
     let isPreview: Bool
     private let defaults: UserDefaults
     private let engine = DisplayEngine()
@@ -128,7 +128,7 @@ final class AppModel: ObservableObject {
         if waitingForWake { return "Your setting resumes automatically after waking." }
         if !enabled { return notice }
         if isScheduledWaiting { return "Starts at \(timeLabel(fadeStart)). Choose Turn on now to apply it sooner." }
-        if output.kelvin >= 6499 { return "Move Blue-light reduction toward More for a warmer screen." }
+        if output.kelvin >= 6499 { return "Move Blue-light reduction to the right for a warmer screen." }
         if isLiveAdjustment, let end = previewUntil {
             return "Applied until your next wake time, \(end.formatted(date: .omitted, time: .shortened)). Choose Follow schedule to return sooner."
         }

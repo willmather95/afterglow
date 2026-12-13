@@ -99,16 +99,22 @@ final class RestorationGuardian {
         // Caller has restored. Disarm avoids a late second write after a new session starts.
         // Never wait indefinitely on the UI thread for a helper or display API.
         if let child = process {
-            let deadline = Date().addingTimeInterval(1)
-            while child.isRunning && Date() < deadline { Thread.sleep(forTimeInterval: 0.01) }
+            // A wall-clock correction must never extend a UI-thread timeout.
+            func waitForExit(_ timeout: TimeInterval) {
+                let deadline = ProcessInfo.processInfo.systemUptime + timeout
+                while child.isRunning && ProcessInfo.processInfo.systemUptime < deadline {
+                    Thread.sleep(forTimeInterval: 0.01)
+                }
+            }
+            waitForExit(1)
             if child.isRunning {
                 child.terminate()
-                let grace = Date().addingTimeInterval(0.2)
-                while child.isRunning && Date() < grace { Thread.sleep(forTimeInterval: 0.01) }
+                waitForExit(0.2)
             }
-            if child.isRunning { kill(child.processIdentifier, SIGKILL) }
-            let final = Date().addingTimeInterval(0.2)
-            while child.isRunning && Date() < final { Thread.sleep(forTimeInterval: 0.01) }
+            if child.isRunning {
+                kill(child.processIdentifier, SIGKILL)
+                waitForExit(0.2)
+            }
             guard !child.isRunning else { throw ComfortError.message("Recovery helper has not exited. Retry Restore before starting again.") }
         }
         process = nil
@@ -177,7 +183,7 @@ final class DisplayEngine {
         animation?.invalidate(); animation = nil
         guard active else { return }
         guard guardian.isAlive else { onFailure("The recovery helper stopped. Afterglow has paused."); return }
-        let start = current, startDate = Date(), duration = reducedMotion ? 0.25 : 0.8
+        let start = current, startTime = ProcessInfo.processInfo.systemUptime, duration = reducedMotion ? 0.25 : 0.8
         let timer = Timer(timeInterval: 1 / 24, repeats: true) { [weak self] timer in
             MainActor.assumeIsolated {
                 guard let self, self.active else { timer.invalidate(); return }
@@ -185,7 +191,7 @@ final class DisplayEngine {
                     timer.invalidate(); self.animation = nil
                     onFailure("The recovery helper stopped. Afterglow has paused."); return
                 }
-                let t = min(1, Date().timeIntervalSince(startDate) / duration)
+                let t = min(1, max(0, (ProcessInfo.processInfo.systemUptime - startTime) / duration))
                 let eased = t * t * (3 - 2 * t)
                 let value = ComfortOutput(kelvin: start.kelvin + (target.kelvin - start.kelvin) * eased,
                                           dimming: start.dimming + (target.dimming - start.dimming) * eased,

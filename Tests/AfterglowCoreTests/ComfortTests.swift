@@ -171,6 +171,18 @@ struct ComfortTests {
         let g = RGBGains.forKelvin(6500); expectEqual(g.green, 1); expectEqual(g.blue, 1)
     }
     private let snapshot = GammaSnapshot(displayID: 1, red: [0, 0.4, 1], green: [0, 0.5, 1], blue: [0, 0.6, 1])
+    func testBlueReductionWithoutDimming() {
+        var previousBlue = snapshot.blue[1]
+        for kelvin in stride(from: 6450.0, through: 2700, by: -50) {
+            let settings = ComfortSettings(kelvin: kelvin, dimming: 0)
+            let output = ComfortSchedule.output(settings: settings, minute: 720)
+            let adjusted = snapshot.applying(.forKelvin(output.kelvin))
+            expectEqual(output.dimming, 0)
+            expectEqual(adjusted.red, snapshot.red)
+            expectLess(adjusted.blue[1], previousBlue)
+            previousBlue = adjusted.blue[1]
+        }
+    }
     func testOriginalCalibrationIsPreserved() {
         let adjusted = snapshot.applying(.forKelvin(2700))
         expectEqual(adjusted.red, snapshot.red)
@@ -190,6 +202,25 @@ struct ComfortTests {
         try session.capture(); driver.failOnceAt = 2
         expectThrows(try session.apply(kelvin: 2700))
         expectEqual(Array(driver.writes.suffix(2)), [snapshot, second]); expect(session.originals.isEmpty)
+    }
+    func testFailedApplyPreservesDisconnectedDisplayWarning() throws {
+        let second = GammaSnapshot(displayID: 2, red: [0, 1], green: [0, 1], blue: [0, 1])
+        let driver = FakeDriver([snapshot, second]); let session = GammaSession(driver: driver)
+        try session.capture()
+        try session.apply(kelvin: 3800)
+        driver.offline = [2]
+        driver.failOnceAt = driver.attempts + 2
+        expectThrows(try session.apply(kelvin: 3200))
+        expectEqual(driver.writes.last, snapshot)
+        expect(session.originals.isEmpty)
+        // The app calls restore after apply has already attempted its own rollback.
+        let writes = driver.attempts
+        expectEqual(try session.restore(), [2])
+        expectEqual(try session.restore(), [2])
+        expectEqual(driver.attempts, writes)
+        driver.snapshots = [snapshot]
+        try session.capture()
+        expectEqual(try session.restore(), [])
     }
     func testFailedRestoreKeepsBaselineForRetry() throws {
         let driver = FakeDriver([snapshot]); let session = GammaSession(driver: driver)
@@ -277,10 +308,12 @@ private func require<T>(_ value: T?) throws -> T {
             ("invalid schedule", checks.testInvalidSchedulesFailToNeutral),
             ("local DST", checks.testScheduleUsesLocalTimeAcrossDST),
             ("continuous boundaries", checks.testScheduleHasNoStepAtBoundaries),
+            ("Blue reduction without dimming", checks.testBlueReductionWithoutDimming),
             ("RGB limits and neutral", checks.testGammaGainsStayBoundedAndNeutralIsIdentity),
             ("original calibration", checks.testOriginalCalibrationIsPreserved),
             ("noncompounding and exact restoration", checks.testSessionDoesNotCompoundAndRestoresExactly),
             ("partial-apply rollback", checks.testPartialApplyRestoresAllDisplays),
+            ("rollback keeps a disconnected display unconfirmed", checks.testFailedApplyPreservesDisconnectedDisplayWarning),
             ("restoration retry", checks.testFailedRestoreKeepsBaselineForRetry),
             ("invalid baselines", checks.testInvalidAndDuplicateBaselinesRejected),
             ("persistent disconnect and new session", checks.testPersistentDisconnectDoesNotBlockConnectedRestoration),
