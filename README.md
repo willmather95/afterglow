@@ -18,6 +18,14 @@ Apple hasn't notarized Afterglow. **Stop if your Mac reports malware, damage or 
 
 Close the window and the Afterglow A stays in your menu bar. Click it to reopen Settings or choose **Restore original**. Afterglow starts off each time you launch it.
 
+### Mac updates
+
+Open the A in the menu bar. Choose **Check for Updates…** or select the version shown there. Afterglow restores your original colors before quitting and starts with the filter off.
+
+The next Finder release checks GitHub for updates. Turn off **Check Automatically** in the menu if you prefer. You choose when to install. If your menu has no update option, download the new ZIP once it appears here, quit Afterglow and replace it in Applications.
+
+[How Mac releases are signed](docs/mac-updates.md)
+
 ## Windows 11 preview
 
 For 64-bit Intel or AMD PCs. This preview is unsigned. If your PC blocks it, leave security settings on.

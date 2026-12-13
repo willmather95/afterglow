@@ -157,6 +157,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         return image
     }
 
+    #if BUNDLED_UPDATES
+    private let updates = MacUpdates()
+    #endif
+
     private func buildMenus() {
         let main = NSMenu()
         let applicationItem = NSMenuItem(); let appMenu = NSMenu(title: "Afterglow")
@@ -193,6 +197,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let restore = item("Restore original colors", action: #selector(restoreColors))
         restoreItem = restore; menu.addItem(restore)
         menu.addItem(.separator())
+        #if BUNDLED_UPDATES
+        if !preview && Bundle.main.bundleURL.pathExtension == "app" {
+            updates.attach(to: menu)
+        }
+        #endif
         menu.addItem(item("Quit Afterglow", action: #selector(quitApp)))
         status.menu = menu; statusItem = status
         statusSubscription = model.$enabled.combineLatest(model.$recoveryPending, model.$waitingForWake).sink { [weak status] enabled, recovery, waiting in
@@ -205,6 +214,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         result.target = self; return result
     }
     func menuNeedsUpdate(_ menu: NSMenu) {
+        #if BUNDLED_UPDATES
+        if !preview { updates.refresh() }
+        #endif
         stateItem?.title = model.errorMessage ?? model.statusTitle
         let on = model.enabled || model.waitingForWake
         quickToggle?.title = model.recoveryPending ? "Retry restoration" : on ? "Turn off" : "Turn on now"
